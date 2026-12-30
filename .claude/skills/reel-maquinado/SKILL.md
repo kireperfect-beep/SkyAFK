@@ -69,7 +69,7 @@ Em sessão na nuvem, faça commit de `roteiro.json`, `legenda.txt`, imagens e `h
 | `edge` | grátis; `pt-BR-AntonioNeural` | `pip install edge-tts` e acesso a `speech.platform.bing.com` |
 | `elevenlabs` | mais expressiva, ou clone da própria voz dele; `nome` é o voice_id | conta, `ELEVENLABS_API_KEY` e acesso a `api.elevenlabs.io` |
 
-`edge` e `elevenlabs` ainda não foram testados: rode `--folha` antes e resolva o que aparecer. Clone só a voz do próprio Erik, ou de alguém que autorizou.
+`edge` é um serviço não oficial e às vezes cai: se falhar depois das tentativas automáticas, avise o Erik e use `kokoro`. `elevenlabs` ainda não foi testado com uma conta real: rode `--folha` antes. Clone só a voz do próprio Erik, ou de alguém que autorizou.
 
 ## Mexer no motor
 

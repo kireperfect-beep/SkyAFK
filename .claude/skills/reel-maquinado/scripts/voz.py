@@ -1,5 +1,5 @@
 """Gera a narração e descobre em que instante cada palavra é dita."""
-import difflib, json, os, subprocess, urllib.request
+import difflib, json, os, subprocess, time, urllib.request
 from pathlib import Path
 import numpy as np
 from instalar import CACHE
@@ -30,7 +30,13 @@ def _kokoro(texto, cfg, tmp):
 def _edge(texto, cfg, tmp):
     import asyncio, edge_tts    # pip install edge-tts
     ritmo = f"{round((cfg.get('velocidade', 1.1) - 1) * 100):+d}%"
-    asyncio.run(edge_tts.Communicate(texto, cfg.get("nome", "pt-BR-AntonioNeural"), rate=ritmo).save(str(tmp)))
+    for tentativa in range(3):      # o serviço grátis derruba a conexão de vez em quando
+        try:
+            return asyncio.run(edge_tts.Communicate(texto, cfg.get("nome", "pt-BR-AntonioNeural"), rate=ritmo,
+                                                    proxy=os.environ.get("HTTPS_PROXY")).save(str(tmp)))
+        except edge_tts.exceptions.EdgeTTSException:
+            if tentativa == 2: raise
+            time.sleep(2 + 3 * tentativa)
 
 
 def _elevenlabs(texto, cfg, tmp):
