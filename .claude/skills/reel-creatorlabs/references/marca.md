@@ -9,5 +9,5 @@ Fonte: gravações e avatar enviados pelo Erik em dezembro de 2026.
 - **Promessa central:** "sem promessa milagrosa". Por isso não escreva ganho garantido, valor ou prazo de resultado.
 - **CTA:** entrar no grupo. "Clica abaixo" só funciona em anúncio com botão; em post orgânico, use "link na bio".
 - **Visual:** roxo neon, limão #B6FF00, preto e branco, tirados do avatar. Fonte dos vídeos: Barlow Condensed Black (escolha nossa).
-- **Avatares:** Skyzera em `assets/avatares`. Falta a imagem da Bell.
+- **Avatares:** Skyzera em `assets/avatares/skyzera`. Falta a imagem da Bell.
 - **Falta saber:** @ do Instagram, data da imersão, link do grupo.

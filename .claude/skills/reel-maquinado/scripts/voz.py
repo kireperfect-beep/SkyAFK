@@ -116,6 +116,10 @@ def alinhar(x, unidades):
     ant = 0.0
     for u, i in zip(unidades, inicios):
         u.t = ant = max(ant, float(np.interp(i, px, py)))
+        # tempo de cada palavra dentro da unidade, para a sincronia da boca
+        u.palavras, k = [], i
+        for w in u.fala.split():
+            u.palavras.append((w, max(ant, float(np.interp(k, px, py))))); k += len(normalizar(w))
     return cobertura, res.text
 
 
@@ -139,7 +143,7 @@ def narrar(r, pasta):
             y *= 0.1 / max(1e-6, np.sqrt(np.mean(y ** 2)))     # todas as frases no mesmo volume
             cob, ouvido = alinhar(y, todas(c))
             print(f"  cena {i}: {len(y)/SR:.1f}s, confere {cob:.0%}" + ("" if cob > 0.85 else f"  <- CONFIRA (número em algarismo é normal), soou como: {ouvido}"))
-            for u in todas(c): u.t += t
+            for u in todas(c): u.t += t; u.palavras = [(w, z + t) for w, z in u.palavras]
             y = np.concatenate([y, np.zeros(int(SR * c.get("pausa", 0.12)), np.float32)])
             partes.append(y); t += len(y) / SR
         x = np.concatenate(partes)

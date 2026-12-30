@@ -1,15 +1,15 @@
-"""Anima um avatar a partir de UMA imagem recortada (PNG transparente, busto cortado reto embaixo).
+"""Anima um avatar a partir do conjunto de rostos gerado por criador/ (ver references/avatares.md).
 
-assets/avatares/<nome>.png   imagem
-assets/avatares/<nome>.json  onde ficam boca, olhos e pescoço, em pixels da imagem. Sem ele o avatar só balança.
-Ver references/avatares.md para criar um novo."""
+assets/avatares/<nome>/avatar.json         medidas
+assets/avatares/<nome>/<pose>/base.webp    busto transparente
+.../boca-<abertura 0-8>-<forma 0-3>.webp   36 bocas     .../olho-<estado>.webp   piscada e sobrancelha"""
 import json, math
 from functools import lru_cache
 import cv2
 import numpy as np
 from PIL import Image
 
-MARGEM = 70
+MARGEM = 80
 cv2.setNumThreads(0)     # threads do OpenCV travam os processos do render; um processo por núcleo já basta
 
 
@@ -20,69 +20,81 @@ def _suave(x, a, b):
 
 
 @lru_cache(None)
-def _carregar(pasta, nome):
-    im = np.array(Image.open(f"{pasta}/{nome}.png").convert("RGBA")).astype(np.float32)
-    im = np.pad(im, ((MARGEM, 0), (MARGEM, MARGEM), (0, 0)))
-    im[..., :3] *= im[..., 3:] / 255
-    try: rig = json.load(open(f"{pasta}/{nome}.json", encoding="utf-8"))
-    except FileNotFoundError: rig = None
-    return im, rig
+def _meta(pasta): return json.load(open(f"{pasta}/avatar.json", encoding="utf-8"))
 
 
-@lru_cache(260)
-def _sprite(pasta, nome, boca, pisca, giro):
-    """boca 0 (fechada) a 4 (bem aberta); giro da cabeça em passos de 0.8 grau."""
-    im, rig = _carregar(pasta, nome)
-    h, w = im.shape[:2]
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
-    lash = None
-    if rig:
-        # cabeça gira em volta do pescoço; o peso cai até o ombro
-        px, py = (v + MARGEM for v in rig["pescoco"])
-        peso = 1 - _suave(y, py - 60, py + 90)
-        a = math.radians(giro * .8) * peso
-        dx, dy = x - px, y - py
-        x, y = px + dx * np.cos(a) + dy * np.sin(a), py - dx * np.sin(a) + dy * np.cos(a)
-        inc = math.radians(rig["inclinacao"]); c, s = math.cos(inc), math.sin(inc)
-        # boca: comprime ou estica a abertura e leva o queixo junto
-        b = rig["boca"]; bx, by = b["centro"][0] + MARGEM, b["centro"][1] + MARGEM
-        u, d = (x - bx) * c + (y - by) * s, -(x - bx) * s + (y - by) * c
-        d0 = d + b["curva"] * (u / b["largura"]) ** 2          # segue o arco do sorriso
-        abre, f = b["altura"], (.22, .5, .78, 1.0, 1.2)[boca]
-        desl = np.where(d0 < 0, 0, np.where(d0 < abre * f, d0 / f - d0, abre * (1 - f)))
-        desl = desl * (1 - _suave(np.abs(u), b["largura"] * .95, b["largura"] * 1.9)) * (1 - _suave(d0, b["queixo"], b["queixo"] + 95))
-        x, y = x - desl * s, y + desl * c
-        if pisca:                                              # desce a pálpebra por cima do olho
-            lash = np.zeros((h, w), np.float32)
-            for ox, oy, rx, ry in rig["olhos"]:
-                u, d = (x - ox - MARGEM) * c + (y - oy - MARGEM) * s, -(x - ox - MARGEM) * s + (y - oy - MARGEM) * c
-                r = np.sqrt((u / rx) ** 2 + (d / ry) ** 2)
-                m = 1 - _suave(r, .92, 1.12)
-                novo = -ry * 1.02 - 12 + (d + ry) / (2 * ry) * 9     # faixa de pele logo acima do olho
-                x, y = x - (novo - d) * m * s, y + (novo - d) * m * c
-                arco = d - ry * .62 * np.sqrt(np.clip(1 - (u / rx) ** 2, 0, 1))
-                lash = np.maximum(lash, (1 - _suave(np.abs(arco), 2, 5)) * (np.abs(u) < rx * .97))
-    r = cv2.remap(im, x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    if lash is not None: r[..., :3] = r[..., :3] * (1 - lash[..., None]) + np.array([38, 14, 18], np.float32) * lash[..., None]
+def _rgb(arq): return np.asarray(Image.open(arq).convert("RGB")).astype(np.float32)
+
+
+@lru_cache(None)
+def _pluma(w, h, borda):
+    f = lambda n: np.clip(np.minimum(np.arange(n) + .5, n - np.arange(n) - .5) / borda, 0, 1)
+    m = np.outer(f(h), f(w)).astype(np.float32)
+    return (m * m * (3 - 2 * m))[..., None]
+
+
+@lru_cache(8)
+def _base(pasta, pose, olhos):
+    b = np.asarray(Image.open(f"{pasta}/{pose}/base.webp").convert("RGBA")).astype(np.float32)
+    rgb, al = b[..., :3].copy(), b[..., 3] / 255
+    if olhos: _por(rgb, _rgb(f"{pasta}/{pose}/olho-{olhos}.webp"), _meta(pasta)["olhos"])
     # brilho neon em volta: separa o cabelo escuro de qualquer fundo
-    al = r[..., 3] / 255
+    al = np.pad(al, ((MARGEM, 0), (MARGEM, MARGEM)))
     cheio = cv2.dilate((al > .5).astype(np.float32), np.ones((7, 7), np.uint8))
-    perto, longe = cv2.GaussianBlur(cheio, (0, 0), 6), cv2.GaussianBlur(cheio, (0, 0), 26)
+    perto, longe = cv2.GaussianBlur(cheio, (0, 0), 7), cv2.GaussianBlur(cheio, (0, 0), 30)
     a2 = np.clip(perto * .75 + longe * .5, 0, 1)
     cor = (np.array([240, 190, 255], np.float32) * perto[..., None] + np.array([170, 20, 255], np.float32) * (1 - perto)[..., None]) * a2[..., None]
-    rgb = r[..., :3] + cor * (1 - al[..., None]); a = al + a2 * (1 - al)
-    rgb = rgb / np.maximum(a, 1e-3)[..., None]
-    return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), a * 255]).astype(np.uint8))
+    return rgb, al, a2, cor
 
 
-def existe(pasta, nome): return (pasta / f"{nome}.png").exists()
+def _por(rgb, p, r):
+    x0, y0 = r[:2]; h, w = p.shape[:2]; m = _pluma(w, h, 26)
+    rgb[y0:y0 + h, x0:x0 + w] = rgb[y0:y0 + h, x0:x0 + w] * (1 - m) + p * m
 
 
-def pose(nome, pasta, t, voz, impulso):
-    """voz 0-4; impulso = segundos desde o último destaque (-1 se nenhum). Devolve (sprite, dy, esc, rot)."""
-    fase = sum(map(ord, nome)) % 7
-    soco = math.exp(-impulso * 5) if impulso >= 0 else 0
-    pisca = t > .8 and (t + fase) % 2.7 < .12
-    giro = round(3.2 * math.sin(t * 2.3 + fase) + 2 * math.sin(t * 5.1) * (voz > 0) - 5 * soco * math.cos(impulso * 14))
-    dy = -abs(math.sin(t * 5.2 + fase)) * 9 - 46 * soco * abs(math.sin(min(impulso, .5) * 9))
-    return _sprite(str(pasta), nome, voz, pisca, giro), dy, 1 + .035 * soco, .012 * math.sin(t * 1.9 + fase)
+@lru_cache(90)
+def _rosto(pasta, pose, olhos, ab, fo):
+    """Rosto completo com brilho, em cor pré-multiplicada."""
+    rgb, al, a2, cor = _base(pasta, pose, olhos)
+    rgb = rgb.copy(); _por(rgb, _rgb(f"{pasta}/{pose}/boca-{ab}-{fo}.webp"), _meta(pasta)["boca"])
+    rgb = np.pad(rgb, ((MARGEM, 0), (MARGEM, MARGEM), (0, 0))); a = al[..., None]
+    return np.dstack([rgb * a + cor * (1 - a), (al + a2 * (1 - al)) * 255]).clip(0, 255).astype(np.uint8)
+
+
+def _mover(im, pasta, giro, dx, dy, resp):
+    """Cabeça gira e assente em volta do pescoço, ombros respiram. Campo calculado em baixa resolução (é suave)."""
+    h, w = im.shape[:2]; px, py = (v + MARGEM for v in _meta(pasta)["pescoco"])
+    y, x = np.mgrid[0:h + 8:8, 0:w + 8:8].astype(np.float32)
+    peso = 1 - _suave(y, py - 90, py + 130); a = np.radians(giro) * peso
+    u, v = x - px - dx * peso, y - py - dy * peso + resp * _suave(y, py - 60, h)
+    mx = px + u * np.cos(a) + v * np.sin(a); my = py - u * np.sin(a) + v * np.cos(a)
+    M = np.array([[8, 0, 0], [0, 8, 0]], np.float32)
+    mx, my = (cv2.warpAffine(k.astype(np.float32), M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for k in (mx, my))
+    return cv2.remap(im, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+
+def existe(pasta, nome): return (pasta / nome / "avatar.json").exists()
+
+
+def _piscada(t, fase):
+    """Estado do olho; intervalos irregulares entre 2 e 4,5 s, 5 quadros por piscada."""
+    ini = 1.1 + fase * .3; k = 0
+    while ini + .17 < t: k += 1; ini += 2 + 2.5 * ((math.sin(k * 12.9898 + fase) * 43758.5453) % 1)
+    d = t - ini
+    return None if d < 0 else "meio" if d < .034 or d > .125 else "fechado"
+
+
+def pose(nome, pasta, t, fala, forca, impulso, variante=0):
+    """fala = (abertura, forma) da trilha labial; forca = volume suavizado 0-1; impulso = segundos desde o último destaque.
+    Devolve (sprite, dy, escala, rotação)."""
+    d = str(pasta / nome); fase = sum(map(ord, nome)) % 7
+    soco = math.exp(-impulso * 4.5) * _suave(impulso, 0, .07) if impulso >= 0 else 0
+    olhos = _piscada(t, fase) or (("alto" if soco > .45 else "cima" if soco > .16 else None))
+    ab, fo = int(np.clip(round(fala[0]), 0, 8)), int(np.clip(round(fala[1]), 0, 3))
+    if ab == 0: fo = min(max(fo, 1), 2)      # lábios encostados: nem sorriso com dentes, nem bico
+    elif ab < 3: fo = min(fo, 2)
+    r = _rosto(d, variante % _meta(d)["poses"], olhos, ab, fo)
+    giro = 1.7 * math.sin(t * 1.15 + fase) + 1.1 * math.sin(t * 2.3 + 1) + 1.6 * (forca - .4) - 2.2 * soco
+    r = _mover(r, d, giro, 7 * math.sin(t * .8 + fase), 9 * (forca - .4) - 16 * soco + 3 * math.sin(t * 1.9), 4 * math.sin(t * 1.5))
+    sp = Image.new("RGBA", (1, 1)); sp = Image.fromarray(r); sp._pm = r        # já pré-multiplicado
+    return sp, -20 * soco + 4 * math.sin(t * 1.5), (1 + .03 * soco) / _meta(d)["escala"], .006 * math.sin(t * 1.3 + fase)

@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 import avatares
+import labial
 from roteiro import normalizar
 
 W, H, FPS = 1080, 1920, 30
@@ -276,7 +277,9 @@ class Filme:
         n = int(fim * FPS) + 2
         # boca: volume da voz em 5 níveis, um por quadro
         e = np.array([np.sqrt(np.mean(x[int(i * sr / FPS):int((i + 1) * sr / FPS) + 1] ** 2)) if x is not None and int(i * sr / FPS) < len(x) else 0 for i in range(n)])
-        self.voz = np.clip(e / max(1e-6, np.percentile(e, 92)) * 4.4, 0, 4).round().astype(int)
+        self.forca = np.convolve(np.clip(e / max(1e-6, np.percentile(e, 92)), 0, 1), np.hanning(11) / np.hanning(11).sum(), "same")   # move a cabeça
+        us = [u for c in r["cenas"] for u in c["todas"]]
+        self.fala = labial.trilha(x, sr, us, FPS, n)[0] if x is not None and any(c.get("avatar") for c in r["cenas"]) else [(0, 1)] * n
         ultimo, nu = None, 0
         for ci, c in enumerate(r["cenas"]):
             tipo = c.get("tipo", "normal")
@@ -308,7 +311,7 @@ class Filme:
             if av and not img: y1 = 800 if perto else 1000
             if cs: y0, y1 = 190, y0c - 115
             if c.get("botao"): y1 = 760
-            cena = dict(t=c["t0"] - .05, tema=tema, img=img, cart=cart, av=av, cartas=cs, ci=ci, lado=c.get("lado", 0),
+            cena = dict(t=c["t0"] - .05, tema=tema, img=img, cart=cart, av=av, cartas=cs, ci=ci, lado=c.get("lado", 0), pose=c.get("pose", ci % 2),
                         esc=.74 if cs else 1.3 if perto else .8 if c.get("botao") else 1.1 if len(av) < 2 else .7,
                         botao=botao(c["botao"].upper()) if c.get("botao") else None, trans=TRANSICOES[ci % len(TRANSICOES)],
                         padrao=c.get("fundo", "velocidade" if tipo == "gancho" else "raios" if tipo == "cta" else SEQ_FUNDO[(ci + 1) % 5]),
@@ -400,10 +403,11 @@ class Filme:
 
         def por(sp, x, y, esc=1., rot=0., alfa=1.): colar(im, sp, px(x), py(y), esc * zoom, rot, alfa)
 
+        for it in s["itens"]: self._estilhacos(im, px, py, it, t, tema)
         # personagens atrás do texto
         for k, nome in enumerate(c["av"]):
             x = W / 2 + 130 * c["lado"] if len(c["av"]) == 1 else (290, 800)[k]
-            sp, dy, ex, rot = avatares.pose(nome, AVATARES, t, int(self.voz[min(n, len(self.voz) - 1)]), imp)
+            sp, dy, ex, rot = avatares.pose(nome, AVATARES, t, self.fala[min(n, len(self.fala) - 1)], float(self.forca[min(n, len(self.forca) - 1)]), imp, c["pose"])
             q, e = t - c["entrou"][nome], c["esc"] * ex
             por(sp, x, 1900 - sp.height * e / 2 + dy * c["esc"] + 900 * (1 - estouro(q, .3)), e, rot)
         if c["av"]: faixa(im, tema, t, True); d = ImageDraw.Draw(im)
@@ -428,22 +432,29 @@ class Filme:
         for it in s["itens"]: self._palavra(im, por, px, py, it, t, bal, tema, s["gancho"] and it is s["itens"][0], n)
         return im
 
+    def _estilhacos(self, im, px, py, it, t, tema):
+        """Onda de choque e estilhaços do destaque. Ficam atrás do avatar para não cobrir o rosto."""
+        u, _, x, y, _, ef = it
+        q = t - u.t + .05
+        if ef != "impacto" or q <= 0: return
+        _, _, cor, caixa, _ = TEMAS[tema]
+        d = ImageDraw.Draw(im)
+        if q < .32:                         # onda de choque
+            r = 120 + 1900 * q; w = int(46 * (1 - q / .32)) + 1
+            d.ellipse((px(x) - r, py(y) - r, px(x) + r, py(y) + r), outline=caixa, width=w)
+        if q < .75:                         # estilhaços
+            g = np.random.default_rng(int(u.t * 1000))
+            for a, v, tm, k in zip(g.uniform(0, 6.28, 26), g.uniform(700, 1700, 26), g.uniform(26, 62, 26), range(26)):
+                xx, yy = px(x) + math.cos(a) * v * q * (1 - .4 * q), py(y) + math.sin(a) * v * q * (1 - .4 * q) + 900 * q * q
+                e, b = tm * (1 - q / .75), a + q * 9
+                d.polygon([(xx + e * math.cos(b + j * 1.571), yy + e * .6 * math.sin(b + j * 1.571)) for j in range(4)], fill=(caixa, cor, FAIXAS[tema][1])[k % 3])
+
     def _palavra(self, im, por, px, py, it, t, bal, tema, ja, n):
         u, sp, x, y, tam, ef = it
         q = 1 if ja else t - u.t + .05          # 1º quadro nunca vazio
         if q <= 0: return
         _, _, cor, caixa, _ = TEMAS[tema]
         if ef == "impacto":
-            d = ImageDraw.Draw(im)
-            if q < .32:                         # onda de choque
-                r = 120 + 1900 * q; w = int(46 * (1 - q / .32)) + 1
-                d.ellipse((px(x) - r, py(y) - r, px(x) + r, py(y) + r), outline=caixa, width=w)
-            if q < .75:                         # estilhaços
-                g = np.random.default_rng(int(u.t * 1000))
-                for a, v, tm, k in zip(g.uniform(0, 6.28, 26), g.uniform(700, 1700, 26), g.uniform(26, 62, 26), range(26)):
-                    xx, yy = px(x) + math.cos(a) * v * q * (1 - .4 * q), py(y) + math.sin(a) * v * q * (1 - .4 * q) + 900 * q * q
-                    e, b = tm * (1 - q / .75), a + q * 9
-                    d.polygon([(xx + e * math.cos(b + j * 1.571), yy + e * .6 * math.sin(b + j * 1.571)) for j in range(4)], fill=(caixa, cor, FAIXAS[tema][1])[k % 3])
             esc = 1 + 2.2 * max(0, 1 - q / .12) ** 2 - .07 * math.exp(-q * 9) * math.sin(q * 40) + .022 * math.sin(t * 7.5)
             rot = -.035 + .012 * bal
             if .06 < q < .34 or (q > .6 and int(t * 30) % 38 < 3):     # falha digital
@@ -477,7 +488,7 @@ def capa(texto, arquivo, tema=1, imagem=None, avatar=None):
     nomes = [n for n in (avatar or [])]
     for k, nome in enumerate(nomes):
         if not avatares.existe(AVATARES, nome): continue
-        sp = avatares.pose(nome, AVATARES, 1.0, 3, -1)[0]; e = .98 if len(nomes) == 1 else .7
+        sp, _, ex, _ = avatares.pose(nome, AVATARES, .5, (6.5, .6), .4, -1); e = (.98 if len(nomes) == 1 else .7) * ex
         colar(im, sp, W / 2 if len(nomes) == 1 else (290, 800)[k], 1900 - sp.height * e / 2, e, 0)
     if nomes: faixa(im, tema, .4, True)
     for u, sp, x, y, _ in diagramar(unidades, tema, 1000 if imagem else 270, 1000 if nomes else 1580): colar(im, sp, x, y, 1, -.035 if u.destaque else 0)

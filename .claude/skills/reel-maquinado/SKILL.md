@@ -40,7 +40,7 @@ Crie `reels/<slug>/roteiro.json` com `"aprovado": false`:
 - Opcionais do reel: `musica` (arquivo na pasta, com volume que abaixa durante a fala), `capa_imagem`, `capa_tema`.
 
 **Recursos visuais da cena:**
-- `avatar`: `"skyzera"`. A boca segue a voz. `plano: "perto"` aproxima; alterne perto e normal para dar ritmo. `lado: -1` ou `1` desloca.
+- `avatar`: `"skyzera"`. A boca acompanha cada som falado (labial.py). `plano: "perto"` aproxima; alterne perto e normal para dar ritmo. `lado: -1` ou `1` desloca.
 - `cartas`: lista `[{"texto": "Shopee", "cor": "#EE4D2D", "marca": "x"}]` que cai quando a palavra é dita. `marca` é `"x"` (riscado), `"ok"` (visto) ou nada; `quando` indica a palavra falada, se for diferente do texto. Até 6. Boa para nomes, anos e itens.
 - `botao`: botão pulsando com setas, para o CTA.
 - `fundo`: `velocidade`, `grade`, `raios`, `bolas`, `listras`. `efeito`: `pancada`, `letras`, `lado`, `giro`, `maquina`, `queda`. Sem isso, o motor alterna sozinho; o destaque sempre entra com impacto, onda e estilhaços.
