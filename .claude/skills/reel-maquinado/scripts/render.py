@@ -32,13 +32,13 @@ def main():
     ini = time.time()
     print("Voz:")
     x, fim = voz.narrar(r, pasta)
-    filme = visual.Filme(r, pasta, fim)
+    filme = visual.Filme(r, pasta, fim, x, voz.SR)
     saida = pasta / "saida"; saida.mkdir(exist_ok=True)
-    mix, fx = sons.mixar(x, filme.eventos(), pasta / r["musica"] if r.get("musica") else None)
+    mix, fx = sons.mixar(x, filme.eventos(), pasta / r["musica"] if r.get("musica") else None, r.get("batida", False))
     for nome, a in (("voz", x), ("efeitos", fx), ("_mix", mix)): sf.write(saida / f"{nome}.wav", a, voz.SR)
     folha(filme, saida / "folha.png")
     ci = r.get("capa_imagem")
-    visual.capa(r["capa"], saida / "capa.png", r.get("capa_tema", visual.MARCA["tema_capa"]), str(pasta / ci) if ci else None)
+    visual.capa(r["capa"], saida / "capa.png", r.get("capa_tema", visual.MARCA["tema_capa"]), str(pasta / ci) if ci else None, r.get("capa_avatar"))
     # tempos de cada palavra: útil para reeditar em outro programa
     (saida / "tempos.json").write_text(json.dumps([[round(u.t, 2), u.tela] for c in r["cenas"] for p in c["paginas"] for u in p],
                                                   ensure_ascii=False), encoding="utf-8")

@@ -1,0 +1,97 @@
+{
+ "aprovado": true,
+ "tipo_gancho": "pergunta",
+ "capa": "NÃO SABE *POR ONDE* COMEÇAR?",
+ "capa_avatar": [
+  "skyzera"
+ ],
+ "batida": true,
+ "voz": {
+  "motor": "gravacao",
+  "arquivo": "voz.m4a"
+ },
+ "cenas": [
+  {
+   "avatar": "skyzera",
+   "fala": "Muita gente quer trabalhar | com a *internet*",
+   "tipo": "gancho"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "mas não sabe | por onde *começar*.",
+   "plano": "perto"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "O problema é que existe | tanta *informação* espalhada"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "que você acaba assistindo | *centenas* de vídeos",
+   "plano": "perto"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "e nunca chega em *lugar nenhum*."
+  },
+  {
+   "fala": "Foi por isso que eu criei | a *{CreatorLabs=CuriateLabs}*.",
+   "imagem": "emblema.png"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "Agora estou reunindo *pessoas* | que querem aprender sobre",
+   "plano": "perto"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "{criação=criações} de conteúdo, vendas pelas plataformas digitais, afiliações, monetizações",
+   "cartas": [
+    {
+     "texto": "Conteúdo",
+     "cor": "#FFFFFF",
+     "marca": "ok",
+     "quando": "conteudo"
+    },
+    {
+     "texto": "Vendas",
+     "cor": "#FFFFFF",
+     "marca": "ok",
+     "quando": "vendas"
+    },
+    {
+     "texto": "Afiliação",
+     "cor": "#FFFFFF",
+     "marca": "ok",
+     "quando": "afiliacoes"
+    },
+    {
+     "texto": "Monetização",
+     "cor": "#FFFFFF",
+     "marca": "ok",
+     "quando": "monetizacoes"
+    }
+   ]
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "e *tudo* que você possa imaginar.",
+   "plano": "perto"
+  },
+  {
+   "fala": "Vou mostrar tudo isso | em uma *imersão ao vivo*.",
+   "imagem": "emblema.png"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "Você quer *participar*?",
+   "plano": "perto"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "Venha fazer parte do *grupo*, | *clica aí* abaixo.",
+   "tipo": "cta",
+   "botao": "Entrar no grupo"
+  }
+ ]
+}

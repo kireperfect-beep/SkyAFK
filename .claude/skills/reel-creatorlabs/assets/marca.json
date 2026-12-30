@@ -1,72 +1,73 @@
 {
- "nome": "creatorlabs",
+ "nome": "CreatorLabs",
  "arroba": "",
  "fonte": "BarlowCondensed-Black.ttf",
  "estilo_faixa": "onda",
- "cor_avatar": "#6C3BFF",
+ "cor_avatar": "#A020F0",
  "_cores": "fundo, padrão do fundo, texto, caixa do destaque, texto do destaque",
  "temas": [
   {
    "cores": [
-    "#0E0B1F",
-    "#1B1638",
+    "#0B0016",
+    "#210A3C",
     "#FFFFFF",
-    "#2BF5B4",
-    "#0E0B1F"
+    "#B6FF00",
+    "#0B0016"
    ],
    "faixa": [
-    "#080614",
-    "#6C3BFF"
+    "#000000",
+    "#B026FF"
    ]
   },
   {
    "cores": [
-    "#6C3BFF",
-    "#7C50FF",
+    "#8A14E6",
+    "#A233FF",
     "#FFFFFF",
-    "#2BF5B4",
-    "#0E0B1F"
+    "#B6FF00",
+    "#0B0016"
    ],
    "faixa": [
-    "#0E0B1F",
-    "#2BF5B4"
+    "#0B0016",
+    "#B6FF00"
    ]
   },
   {
    "cores": [
-    "#2BF5B4",
-    "#6BF8CB",
-    "#0E0B1F",
-    "#0E0B1F",
-    "#2BF5B4"
+    "#B6FF00",
+    "#CBFF4D",
+    "#0B0016",
+    "#0B0016",
+    "#B6FF00"
    ],
    "faixa": [
-    "#0E0B1F",
-    "#6C3BFF"
+    "#0B0016",
+    "#B026FF"
    ]
   },
   {
    "cores": [
-    "#F3F1FA",
-    "#E3DEF4",
-    "#0E0B1F",
-    "#6C3BFF",
+    "#FFFFFF",
+    "#EBDCFB",
+    "#0B0016",
+    "#8A14E6",
     "#FFFFFF"
    ],
    "faixa": [
-    "#0E0B1F",
-    "#2BF5B4"
+    "#0B0016",
+    "#B6FF00"
    ]
   }
  ],
  "ordem_temas": [
   1,
   0,
-  3,
+  2,
+  1,
   0,
-  2
+  3
  ],
- "tema_cta": 2,
+ "tema_cta": 0,
  "tema_capa": 1,
  "voz": {
   "motor": "kokoro",

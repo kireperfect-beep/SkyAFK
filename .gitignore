@@ -1,2 +1,6 @@
 __pycache__/
 /reels*/*/saida/
+# gravações de voz ficam fora: o repositório é público
+/reels*/*/*.m4a
+/reels*/*/*.wav
+/reels*/*/*.mp3

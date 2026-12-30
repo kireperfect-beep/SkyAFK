@@ -1,0 +1,85 @@
+{
+ "aprovado": true,
+ "tipo_gancho": "cena",
+ "capa": "DO ZERO EM *2027*",
+ "capa_avatar": [
+  "skyzera"
+ ],
+ "batida": true,
+ "voz": {
+  "motor": "gravacao",
+  "arquivo": "voz.m4a"
+ },
+ "cenas": [
+  {
+   "avatar": "skyzera",
+   "fala": "Se eu tivesse que começar *do zero*",
+   "tipo": "gancho"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "na internet em *2027*,",
+   "plano": "perto"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "eu começaria por essas *três* plataformas aqui:"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "Shopee, {TikTok_Shop=TikTokShop} e Instagram.",
+   "cartas": [
+    {
+     "texto": "Shopee",
+     "cor": "#EE4D2D"
+    },
+    {
+     "texto": "TikTok Shop",
+     "cor": "#101014",
+     "quando": "TikTokShop"
+    },
+    {
+     "texto": "Instagram",
+     "cor": "#D62976"
+    }
+   ]
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "Existe ferramenta e estratégias",
+   "cartas": [
+    {
+     "texto": "Ferramenta",
+     "cor": "#FFFFFF",
+     "marca": "ok",
+     "quando": "ferramenta"
+    },
+    {
+     "texto": "Estratégias",
+     "cor": "#FFFFFF",
+     "marca": "ok",
+     "quando": "estrategias"
+    }
+   ]
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "que podem *facilitar* todo esse processo.",
+   "plano": "perto"
+  },
+  {
+   "fala": "Por isso eu estou preparando | uma *imersão ao vivo*",
+   "imagem": "emblema.png"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "para ensinar você a conseguir | dar esses *primeiros passos*."
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "Então *clica abaixo* aí | e entra no nosso *grupo oficial*.",
+   "tipo": "cta",
+   "botao": "Entrar no grupo"
+  }
+ ]
+}

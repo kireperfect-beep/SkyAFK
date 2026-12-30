@@ -10,7 +10,7 @@ MODELOS = {
     "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "asr-models/",         # tempo de cada palavra (~480 MB)
 }
 # sherpa-onnx 2.x removeu o fonetizador embutido e para de falar português: manter < 2
-PACOTES = ["sherpa-onnx<2", "soundfile", "numpy", "pillow"]
+PACOTES = ["sherpa-onnx<2", "soundfile", "numpy", "pillow", "opencv-python-headless"]
 
 
 def baixar(nome):

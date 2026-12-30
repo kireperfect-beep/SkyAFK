@@ -50,7 +50,7 @@ def ler_fala(texto):
         tela = re.sub(r"\{([^=}]*)=([^}]*)\}", r"\1", bruto)
         fala = re.sub(r"\{([^=}]*)=([^}]*)\}", r"\2", bruto)
         if normalizar(fala):       # ignora travessão/pontuação solta
-            trechos[-1].append(Unidade(tela.strip("\"“”").rstrip(".,;:"), fala, bool(dest)))
+            trechos[-1].append(Unidade(tela.replace("_", " ").strip("\"“”").rstrip(".,;:"), fala, bool(dest)))
     return [t for us in trechos if us for t in _dividir(us)]
 
 
@@ -58,6 +58,11 @@ def carregar(pasta):
     r = json.loads((Path(pasta) / "roteiro.json").read_text(encoding="utf-8"))
     for c in r["cenas"]:
         c["paginas"] = ler_fala(c["fala"])
+        for k in c.get("cartas", []):       # palavra dita que faz o cartão cair
+            alvo = normalizar(k.get("quando", k["texto"]))
+            c.setdefault("_c", []).append(next((u for p in c["paginas"] for u in p if alvo in normalizar(u.fala) and u not in c.get("_c", [])), None))
+        c["cartas_u"] = c.pop("_c", [])
+        c["todas"] = [u for p in c["paginas"] for u in p]
         c["falado"] = " ".join(u.fala for p in c["paginas"] for u in p)
     return r
 
@@ -74,11 +79,14 @@ def validar(r, pasta):
     for i, c in enumerate(cenas, 1):
         if not c["paginas"]: erros.append(f"cena {i} sem fala"); continue
         if not any(u.destaque for p in c["paginas"] for u in p): avisos.append(f"cena {i} sem palavra em *destaque*")
-        if re.search(r"\d|[$%]", c["falado"]): avisos.append(f"cena {i}: número/símbolo na fala; use {{R$ 50=cinquenta reais}}")
+        if r.get("voz", {}).get("motor") != "gravacao" and re.search(r"\d|[$%]", c["falado"]): avisos.append(f"cena {i}: número/símbolo na fala; use {{R$ 50=cinquenta reais}}")
         for p in c["paginas"]:
             for u in p:
-                if len(u.tela) > 16: avisos.append(f"cena {i}: '{u.tela}' é longo e vai ficar pequeno")
+                if len(u.tela) > 16 and u not in c["cartas_u"]: avisos.append(f"cena {i}: '{u.tela}' é longo e vai ficar pequeno")
         if c.get("imagem") and not (Path(pasta) / c["imagem"]).exists(): erros.append(f"cena {i}: imagem {c['imagem']} não existe")
+    for i, c in enumerate(cenas, 1):
+        for k, u in zip(c.get("cartas", []), c["cartas_u"]):
+            if u is None: erros.append(f"cena {i}: cartão '{k['texto']}' não casa com nenhuma palavra; use 'quando'")
     if not r.get("capa"): erros.append("falta 'capa'")
     return erros, avisos, seg
 

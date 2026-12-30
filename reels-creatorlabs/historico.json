@@ -1,0 +1,22 @@
+[
+ {
+  "slug": "imersao-chega-de-promessa",
+  "tipo_gancho": "proibido",
+  "gancho": "Chega de promessas falsas."
+ },
+ {
+  "slug": "imersao-comecar-do-zero",
+  "tipo_gancho": "cena",
+  "gancho": "Se eu tivesse que começar do zero"
+ },
+ {
+  "slug": "imersao-erro-nao-e-voce",
+  "tipo_gancho": "contraste",
+  "gancho": "Você tentou em 2024, 2025 e 2026."
+ },
+ {
+  "slug": "imersao-por-onde-comecar",
+  "tipo_gancho": "pergunta",
+  "gancho": "Muita gente quer trabalhar com a internet"
+ }
+]

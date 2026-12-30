@@ -1,0 +1,154 @@
+{
+ "aprovado": true,
+ "tipo_gancho": "contraste",
+ "capa": "O ERRO *NÃO É* VOCÊ",
+ "capa_avatar": [
+  "skyzera"
+ ],
+ "batida": true,
+ "voz": {
+  "motor": "gravacao",
+  "arquivo": "voz.m4a"
+ },
+ "cenas": [
+  {
+   "avatar": "skyzera",
+   "fala": "Você tentou em 2024, 2025 e 2026.",
+   "tipo": "gancho",
+   "cartas": [
+    {
+     "texto": "2024",
+     "cor": "#FFFFFF",
+     "marca": "x"
+    },
+    {
+     "texto": "2025",
+     "cor": "#FFFFFF",
+     "marca": "x"
+    },
+    {
+     "texto": "2026",
+     "cor": "#FFFFFF",
+     "marca": "x"
+    }
+   ]
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "O que eu quero passar aqui para você | é que o erro *não está* em você",
+   "plano": "perto"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "e sim {onde=aonde} você foi | buscar o *conhecimento*."
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "Em *2027* eu quero fazer | algo totalmente *diferente*, ok?",
+   "plano": "perto"
+  },
+  {
+   "fala": "Vou realizar uma *imersão ao vivo* | mostrando como começar *do zero*.",
+   "imagem": "emblema.png"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "Instagram, Shopee, {TikTok_Shop=TikTokShopping}, {Mercado_Livre=MercadoLivre}, YouTube",
+   "cartas": [
+    {
+     "texto": "Instagram",
+     "cor": "#D62976"
+    },
+    {
+     "texto": "Shopee",
+     "cor": "#EE4D2D"
+    },
+    {
+     "texto": "TikTok Shop",
+     "cor": "#101014",
+     "quando": "TikTokShopping"
+    },
+    {
+     "texto": "Mercado Livre",
+     "cor": "#FFE600",
+     "quando": "Mercado"
+    },
+    {
+     "texto": "YouTube",
+     "cor": "#FF0033"
+    }
+   ]
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "e todo tipo de plataformas que tem | para você *monetizar* e se *afiliar*."
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "*Sem promessa* milagrosa,",
+   "plano": "perto"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "eu vou te mostrar as ferramentas que eu utilizo, {a=para} estratégia e {passo_a_passo=passoapasso}",
+   "cartas": [
+    {
+     "texto": "Ferramentas",
+     "cor": "#FFFFFF",
+     "marca": "ok",
+     "quando": "ferramentas"
+    },
+    {
+     "texto": "Estratégia",
+     "cor": "#FFFFFF",
+     "marca": "ok",
+     "quando": "estrategia"
+    },
+    {
+     "texto": "Passo a passo",
+     "cor": "#FFFFFF",
+     "marca": "ok",
+     "quando": "passoapasso"
+    }
+   ]
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "como você vai *iniciar*.",
+   "plano": "perto"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "E o mais bacana disso tudo: | vai ter um conteúdo *exclusivo*"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "totalmente *gratuito*,",
+   "plano": "perto"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "que ali sim você vai ter | o seu *primeiro resultado*,"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "porque aí você não perde *seu dinheiro* | e eu não perco *meu tempo*.",
+   "plano": "perto"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "Então faz o seguinte: | eu criei um grupo no *WhatsApp*",
+   "cartao": "Novo grupo criado"
+  },
+  {
+   "fala": "onde eu vou disponibilizar *todas* essas informações | dessa *imersão*.",
+   "imagem": "emblema.png"
+  },
+  {
+   "avatar": "skyzera",
+   "fala": "Então *clique no botão* abaixo | e venha *fazer parte*.",
+   "tipo": "cta",
+   "botao": "Entrar no grupo"
+  }
+ ]
+}
