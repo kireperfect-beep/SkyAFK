@@ -23,11 +23,12 @@ def folha(filme, arq, qtd=18):
 def main():
     pasta, so_folha = Path(sys.argv[1]), "--folha" in sys.argv
     r = roteiro.carregar(pasta)
+    r.setdefault("voz", visual.MARCA["voz"])
     erros, avisos, _ = roteiro.validar(r, pasta)
     for a in avisos: print("AVISO:", a)
     if erros: sys.exit("ERRO: " + "; ".join(erros))
     if r.get("aprovado") is not True:
-        sys.exit("Roteiro ainda não aprovado pelo Erik. Mostre o roteiro, espere o ok e só então ponha \"aprovado\": true.")
+        sys.exit("Roteiro ainda não aprovado. Mostre o roteiro, espere o ok e só então ponha \"aprovado\": true.")
     ini = time.time()
     print("Voz:")
     x, fim = voz.narrar(r, pasta)
@@ -37,7 +38,7 @@ def main():
     for nome, a in (("voz", x), ("efeitos", fx), ("_mix", mix)): sf.write(saida / f"{nome}.wav", a, voz.SR)
     folha(filme, saida / "folha.png")
     ci = r.get("capa_imagem")
-    visual.capa(r["capa"], saida / "capa.png", r.get("capa_tema", 1), str(pasta / ci) if ci else None)
+    visual.capa(r["capa"], saida / "capa.png", r.get("capa_tema", visual.MARCA["tema_capa"]), str(pasta / ci) if ci else None)
     # tempos de cada palavra: útil para reeditar em outro programa
     (saida / "tempos.json").write_text(json.dumps([[round(u.t, 2), u.tela] for c in r["cenas"] for p in c["paginas"] for u in p],
                                                   ensure_ascii=False), encoding="utf-8")

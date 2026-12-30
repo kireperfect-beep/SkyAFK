@@ -1,0 +1,76 @@
+{
+ "nome": "Skyzera",
+ "arroba": "@skyzera1",
+ "fonte": "Anton-Regular.ttf",
+ "estilo_faixa": "seguranca",
+ "cor_avatar": "#E2261E",
+ "_cores": "fundo, padrão do fundo, texto, caixa do destaque, texto do destaque",
+ "temas": [
+  {
+   "cores": [
+    "#101012",
+    "#222226",
+    "#FFFFFF",
+    "#FFD000",
+    "#101012"
+   ],
+   "faixa": [
+    "#FFD000",
+    "#101012"
+   ]
+  },
+  {
+   "cores": [
+    "#FFD000",
+    "#FFDE46",
+    "#101012",
+    "#101012",
+    "#FFD000"
+   ],
+   "faixa": [
+    "#101012",
+    "#FFFFFF"
+   ]
+  },
+  {
+   "cores": [
+    "#E2261E",
+    "#F03E32",
+    "#FFFFFF",
+    "#FFD000",
+    "#101012"
+   ],
+   "faixa": [
+    "#FFD000",
+    "#101012"
+   ]
+  },
+  {
+   "cores": [
+    "#F0EEE6",
+    "#DEDBD0",
+    "#101012",
+    "#E2261E",
+    "#FFFFFF"
+   ],
+   "faixa": [
+    "#FFD000",
+    "#101012"
+   ]
+  }
+ ],
+ "ordem_temas": [
+  2,
+  0,
+  1,
+  0,
+  3
+ ],
+ "tema_cta": 1,
+ "tema_capa": 1,
+ "voz": {
+  "motor": "kokoro",
+  "nome": "alex",
+  "velocidade": 1.1
+ }
+}

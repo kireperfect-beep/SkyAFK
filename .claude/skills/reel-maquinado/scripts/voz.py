@@ -10,8 +10,8 @@ KOKORO = {"alex": 43, "dora": 42, "santa": 44}
 _cache = {}
 
 
-def decodificar(arquivo):
-    p = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arquivo), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+def decodificar(arquivo, filtro="anull"):
+    p = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arquivo), "-af", filtro, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
                        capture_output=True, check=True)
     return np.frombuffer(p.stdout, np.float32).copy()
 
@@ -40,7 +40,7 @@ def _edge(texto, cfg, tmp):
 
 
 def _elevenlabs(texto, cfg, tmp):
-    # chave na variável ELEVENLABS_API_KEY; cfg["nome"] é o voice_id (pode ser a voz clonada do próprio Erik)
+    # chave na variável ELEVENLABS_API_KEY; cfg["nome"] é o voice_id (pode ser a voz clonada do próprio dono do perfil)
     req = urllib.request.Request(
         f"https://api.elevenlabs.io/v1/text-to-speech/{cfg['nome']}?output_format=mp3_44100_128",
         json.dumps({"text": texto, "model_id": "eleven_multilingual_v2",
@@ -58,6 +58,27 @@ def aparar(x, limiar=0.012):
     e = np.sqrt(np.convolve(x ** 2, np.ones(j) / j, "same"))
     idx = np.flatnonzero(e > limiar * max(1e-6, e.max()) * 4)
     return x[max(0, idx[0] - j * 2): idx[-1] + j * 5] if len(idx) else x
+
+
+def tratar_gravacao(arquivo, max_pausa=.22):
+    """Áudio de celular: tira ronco e chiado, nivela o volume e encurta pausas longas."""
+    x = aparar(decodificar(arquivo, "highpass=f=80,afftdn=nr=12:tn=1,acompressor=threshold=-24dB:ratio=3:attack=5:release=120"))
+    j = SR // 100
+    e = np.sqrt(np.mean(x[:len(x) // j * j].reshape(-1, j) ** 2, axis=1))
+    piso, voz = np.percentile(e, 5), np.percentile(e, 90)
+    mudo = e < piso + .08 * (voz - piso)
+    pedacos, i, lim = [], 0, int(max_pausa * 100)
+    while i < len(e):
+        k = i
+        while k < len(e) and mudo[k] == mudo[i]: k += 1
+        y = x[i * j:k * j]
+        if mudo[i] and k - i > lim:             # guarda o começo e o fim da pausa, com emenda suave
+            m = lim * j // 2
+            r = np.linspace(0, 1, m, dtype=np.float32)
+            y = y[:m] * (1 - r) + y[-m:] * r
+        pedacos.append(y); i = k
+    x = np.concatenate(pedacos)
+    return x * (.1 / max(1e-6, np.sqrt(np.mean(x ** 2))))
 
 
 def alinhar(x, unidades):
@@ -104,7 +125,7 @@ def narrar(r, pasta):
     motor = cfg.get("motor", "kokoro")
     todas = lambda c: [u for p in c["paginas"] for u in p]
     if motor == "gravacao":
-        x = aparar(decodificar(Path(pasta) / cfg["arquivo"]))
+        x = tratar_gravacao(Path(pasta) / cfg["arquivo"])
         cob, ouvido = alinhar(x, [u for c in r["cenas"] for u in todas(c)])
         if cob < 0.8:
             print(f"AVISO: a gravação bate só {cob:.0%} com o roteiro. Ouvido: {ouvido}")

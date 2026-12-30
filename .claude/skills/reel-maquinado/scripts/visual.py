@@ -1,22 +1,21 @@
 """Desenha cada quadro: fundo em movimento, palavras gigantes que estouram na tela, cartão do CTA, capa."""
-import math
+import json, math
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 W, H, FPS = 1080, 1920, 30
-FONTE = str(Path(__file__).parent.parent / "assets" / "Anton-Regular.ttf")
+ASSETS = Path(__file__).parent.parent / "assets"
+MARCA = json.loads((ASSETS / "marca.json").read_text(encoding="utf-8"))   # tudo que muda de uma marca para outra
+FONTE = str(ASSETS / MARCA["fonte"])
 # Área livre da interface do Instagram: nada importante fora daqui
 TOPO, BASE, LARG = 260, 1500, 900
-PRETO, AMARELO, BRANCO, VERMELHO = (16, 16, 18), (255, 208, 0), (255, 255, 255), (226, 38, 30)
+PRETO, BRANCO = (16, 16, 18), (255, 255, 255)
+_cor = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 # fundo, fundo claro do padrão, texto, caixa do destaque, texto do destaque
-TEMAS = [
-    (PRETO, (34, 34, 38), BRANCO, AMARELO, PRETO),
-    (AMARELO, (255, 222, 70), PRETO, PRETO, AMARELO),
-    (VERMELHO, (240, 62, 50), BRANCO, AMARELO, PRETO),
-    ((240, 238, 230), (222, 219, 208), PRETO, VERMELHO, BRANCO),
-]
+TEMAS = [tuple(_cor(h) for h in t["cores"]) for t in MARCA["temas"]]
+FAIXAS = [tuple(_cor(h) for h in t["faixa"]) for t in MARCA["temas"]]
 _yy, _xx = np.mgrid[0:H:2, 0:W:2].astype(np.float32)
 _ang = np.arctan2(_yy - H * 0.46, _xx - W / 2)
 
@@ -39,14 +38,18 @@ def fundo(padrao, tema, t):
         dx, dy = (_xx + t * 90) % 120 - 60, (_yy - t * 130) % 120 - 60
         v = (27 - np.sqrt(dx * dx + dy * dy)) / 2.5
     im = _mistura(np.clip(v + 0.5, 0, 1), a, b)
-    # faixas de segurança de fábrica: assinatura visual do "maquinário"
-    d, passo = ImageDraw.Draw(im), 120
-    c1, c2 = (PRETO, BRANCO) if tema == 1 else (AMARELO, PRETO)
+    d, (c1, c2) = ImageDraw.Draw(im), FAIXAS[tema]
     for y, s in ((0, 1), (H - 90, -1)):
         d.rectangle((0, y, W, y + 90), fill=c1)
-        o = (t * 160 * s) % passo
-        for x in range(-2 * passo, W + passo, passo):
-            d.polygon([(x + o, y + 90), (x + o + 60, y + 90), (x + o + 150, y), (x + o + 90, y)], fill=c2)
+        if MARCA["estilo_faixa"] == "seguranca":     # listras de fábrica
+            passo = 120
+            o = (t * 160 * s) % passo
+            for x in range(-2 * passo, W + passo, passo):
+                d.polygon([(x + o, y + 90), (x + o + 60, y + 90), (x + o + 150, y), (x + o + 90, y)], fill=c2)
+        else:                                        # "onda": barras de áudio de uma timeline de edição
+            for k in range(36):
+                h = 10 + 28 * abs(math.sin(t * 5 * s + k * .9) * math.cos(t * 3.1 + k * .37))
+                d.rounded_rectangle((k * 30 + 7, y + 45 - h, k * 30 + 23, y + 45 + h), 8, fill=c2)
     return im
 
 
@@ -139,7 +142,7 @@ def cartao(texto, arroba):
     d = ImageDraw.Draw(s)
     d.rounded_rectangle((8, 14, 959, 329), 60, fill=(0, 0, 0, 110))
     d.rounded_rectangle((0, 0, 950, 316), 60, fill=BRANCO)
-    d.ellipse((44, 68, 224, 248), fill=VERMELHO)
+    d.ellipse((44, 68, 224, 248), fill=_cor(MARCA["cor_avatar"]))
     d.text((134, 158), arroba.strip("@")[:1].upper(), font=fonte(120), fill=BRANCO, anchor="mm")
     d.text((262, 88), "NOVO COMENTÁRIO", font=fonte(62), fill=(110, 110, 116), anchor="lm")
     tam = 150
@@ -166,13 +169,13 @@ class Filme:
         ultimo = None
         for ci, c in enumerate(r["cenas"]):
             tipo = c.get("tipo", "normal")
-            tema = c.get("tema", 1 if tipo == "cta" else [2, 0, 1, 0, 3][ci % 5])
+            tema = c.get("tema", MARCA["tema_cta"] if tipo == "cta" else MARCA["ordem_temas"][ci % len(MARCA["ordem_temas"])])
             if tema == ultimo and "tema" not in c: tema = (tema + 1) % len(TEMAS)
             ultimo = tema
             cart = None
             if c.get("cartao"):
                 ds = [u.t for p in c["paginas"] for u in p if u.destaque]
-                cart = (cartao(c["cartao"].upper(), r.get("arroba", "@skyzera1")), ds[0] if ds else c["t0"])
+                cart = (cartao(c["cartao"].upper(), r.get("arroba") or MARCA["arroba"] or MARCA["nome"]), ds[0] if ds else c["t0"])
             img = foto(str(Path(pasta) / c["imagem"])) if c.get("imagem") else None
             for pi, p in enumerate(c["paginas"]):
                 y0, y1 = (TOPO + 700, BASE) if img else (TOPO + 380, BASE) if cart else (TOPO, BASE)

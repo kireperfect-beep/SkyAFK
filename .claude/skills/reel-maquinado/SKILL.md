@@ -1,6 +1,6 @@
 ---
 name: reel-maquinado
-description: Editor de vídeo automático do Erik (@skyzera1). Transforma um tema ou produto em Reel do Instagram pronto pra postar, com roteiro, voz em português, texto animado sincronizado, efeitos sonoros, legenda e capa, em MP4 1080x1920. Use sempre que o Erik pedir um reel, vídeo curto, short, TikTok, roteiro de vídeo, vídeo de produto ou afiliado, capa ou legenda de reel, mesmo que só mande um tema solto ("faz um sobre boleto"), e também para mudar ou refazer um reel já feito.
+description: Editor de vídeo automático do Erik (@skyzera1). Transforma um tema ou produto em Reel do Instagram pronto pra postar, com roteiro, voz em português, texto animado sincronizado, efeitos sonoros, legenda e capa, em MP4 1080x1920. Use sempre que o Erik pedir um reel, vídeo curto, short, TikTok, roteiro de vídeo, vídeo de produto ou afiliado, capa ou legenda de reel, mesmo que só mande um tema solto ("faz um sobre boleto"), e também para mudar ou refazer um reel já feito. Para a marca creatorlabs, use reel-creatorlabs.
 ---
 
 # Reel Maquinado
@@ -71,6 +71,8 @@ Em sessão na nuvem, faça commit de `roteiro.json`, `legenda.txt`, imagens e `h
 
 `edge` é um serviço não oficial e às vezes cai: se falhar depois das tentativas automáticas, avise o Erik e use `kokoro`. `elevenlabs` ainda não foi testado com uma conta real: rode `--folha` antes. Clone só a voz do próprio Erik, ou de alguém que autorizou.
 
+**Gravação do Erik:** passe a ele o roteiro aprovado em texto limpo, sem símbolos. Copie o áudio que ele mandar para a pasta do reel e aponte `arquivo` para ele. O motor limpa chiado, nivela o volume e corta pausas longas. Não corta erro nem frase repetida: se ele errou no meio, peça outra tomada ou recorte o trecho com FFmpeg. Se ele falou diferente do roteiro, mude `fala` para o que foi dito, e mostre a mudança a ele.
+
 ## Mexer no motor
 
-`visual.py` tem cores, fontes, movimento e capa; `sons.py`, os efeitos; `roteiro.py`, a divisão das telas. Se o Erik pedir uma mudança de estilo que vale para todos os vídeos, mude ali. O texto importante fica entre y=260 e y=1500 porque o Instagram cobre o resto com botões e legenda.
+`assets/marca.json` tem cores, fonte, faixa, @ e voz padrão; `visual.py`, movimento e capa; `sons.py`, os efeitos; `roteiro.py`, a divisão das telas. Se o Erik pedir uma mudança de estilo que vale para todos os vídeos, mude ali. O texto importante fica entre y=260 e y=1500 porque o Instagram cobre o resto com botões e legenda.

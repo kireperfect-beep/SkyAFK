@@ -1,0 +1,76 @@
+{
+ "nome": "creatorlabs",
+ "arroba": "",
+ "fonte": "BarlowCondensed-Black.ttf",
+ "estilo_faixa": "onda",
+ "cor_avatar": "#6C3BFF",
+ "_cores": "fundo, padrão do fundo, texto, caixa do destaque, texto do destaque",
+ "temas": [
+  {
+   "cores": [
+    "#0E0B1F",
+    "#1B1638",
+    "#FFFFFF",
+    "#2BF5B4",
+    "#0E0B1F"
+   ],
+   "faixa": [
+    "#080614",
+    "#6C3BFF"
+   ]
+  },
+  {
+   "cores": [
+    "#6C3BFF",
+    "#7C50FF",
+    "#FFFFFF",
+    "#2BF5B4",
+    "#0E0B1F"
+   ],
+   "faixa": [
+    "#0E0B1F",
+    "#2BF5B4"
+   ]
+  },
+  {
+   "cores": [
+    "#2BF5B4",
+    "#6BF8CB",
+    "#0E0B1F",
+    "#0E0B1F",
+    "#2BF5B4"
+   ],
+   "faixa": [
+    "#0E0B1F",
+    "#6C3BFF"
+   ]
+  },
+  {
+   "cores": [
+    "#F3F1FA",
+    "#E3DEF4",
+    "#0E0B1F",
+    "#6C3BFF",
+    "#FFFFFF"
+   ],
+   "faixa": [
+    "#0E0B1F",
+    "#2BF5B4"
+   ]
+  }
+ ],
+ "ordem_temas": [
+  1,
+  0,
+  3,
+  0,
+  2
+ ],
+ "tema_cta": 2,
+ "tema_capa": 1,
+ "voz": {
+  "motor": "kokoro",
+  "nome": "alex",
+  "velocidade": 1.1
+ }
+}
